@@ -111,38 +111,79 @@ def getseance(numSalle):
     finally:
         if connection and connection.open:
             connection.close()
-@app.route("/form", methods=["GET"])
-def afficher_formulaire():
-    return render_template("formulaire.html")
 
-@app.route("/traitement", methods=["POST"])
-def traitement():
-    titre = request.form.get("titre", "").strip()
-    duree = request.form.get("duree", "").strip()
-    langue = request.form.get("langue", "").strip()
-    interdiction_16 = request.form.get("interdiction_16") is not None
-    resume = request.form.get("resume", "").strip()
-    affiche = request.form.get("affiche", "").strip()
+LANGUES = ["français", "anglais"]
 
-    print(f"Titre: {titre}")
-    print(f"Duree: {duree}")
-    print(f"Langue: {langue}")
-    print(f"Interdit_16: {interdiction_16}")
-    print(f"Resume: {resume}")
-    print(f"Affiche: {affiche}")
+@app.route("/admin/add_film", methods=["GET", "POST"])
+def add_film():
+    if request.method == "POST":
+        titre = request.form.get("titre", "").strip()
+        duree_texte = request.form.get("duree", "").strip()
+        langue = request.form.get("langue", "").strip().lower()
+        interdit_16 = 1 if request.form.get("interdiction_16") is not None else 0
+        resume = request.form.get("resume", "").strip()
+        affiche = request.form.get("affiche", "").strip()
 
-    message = f"Le film {titre} est enregistré"
+        try:
+            duree = int(duree_texte)
+        except ValueError:
+            duree = None
 
-    return render_template(
-        "traitement.html",
-        message=message,
-        titre=titre,
-        duree=duree,
-        langue=langue,
-        interdiction_16=interdiction_16,
-        resume=resume,
-        affiche=affiche,
-    )
+        if (
+            not titre
+            or len(titre) > 255
+            or not resume
+            or len(resume) >= 600
+            or not affiche
+            or langue not in LANGUES
+            or duree is None
+            or not (1 <= duree <= 600)
+        ):
+            return render_template(
+                "admin/add_film.html",
+                message="Le formulaire contient des erreurs, merci de vérifier vos information",
+                succes=False,
+            )
+
+        connection = None
+        try:
+            connection = get_db_connection()
+            with connection.cursor() as cursor:
+                sql = """
+                    INSERT INTO film (nom_film, duree, interdit_16, langue, resume)
+                    VALUES (%s, %s, %s, %s, %s)
+                """
+                cursor.execute(sql, (titre, duree, interdit_16, langue, resume))
+                nb = cursor.rowcount
+            connection.commit()
+
+            if nb > 0:
+                return render_template(
+                    "admin/add_film.html",
+                    message=f"le film {titre} a bien été ajouté",
+                    succes=True,
+                )
+
+            return render_template(
+                "admin/add_film.html",
+                message="il y a eu un pb, merci de réesssayer",
+                succes=False,
+            )
+
+        except pymysql.MySQLError as err:
+            if connection and connection.open:
+                connection.rollback()
+            print("Erreur BDD :", err)
+            return render_template(
+                "admin/add_film.html",
+                message="il y a eu un pb, merci de réesssayer",
+                succes=False,
+            )
+        finally:
+            if connection and connection.open:
+                connection.close()
+
+    return render_template("admin/add_film.html")
 
 if __name__ == '__main__':
     app.run(debug=True)

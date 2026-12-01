@@ -1,11 +1,15 @@
 {% extends "base_admin.html" %}
 
-{% block title %}Ajouter une séance - Gestion du site{% endblock %}
+{% block title %}Ajouter un film - Gestion du site{% endblock %}
 
 {% block contenu %}
-<h3>Saisie d'une nouvelle séance</h3>
+<h3>Ajouter un film</h3>
 
-<form action="/traitement" method="POST" class="mt-3">
+{% if message %}
+    <p>{{ message }}</p>
+{% endif %}
+
+<form action="/admin/add_film" method="POST" class="mt-3">
     <div class="mb-3">
         <label for="titre" class="form-label">Titre du film :</label>
         <input type="text" class="form-control" id="titre" name="titre" required>
@@ -18,29 +22,27 @@
 
     <div class="mb-3">
         <label for="langue" class="form-label">Langue :</label>
-        <select class="form-select" id="langue" name="langue">
-            <option value="FR">Français</option>
-            <option value="VOSTFR">VOSTFR</option>
-            <option value="EN">Anglais</option>
-            <option value="ES">Espagnol</option>
+        <select class="form-select" id="langue" name="langue" required>
+            <option value="français">Français</option>
+            <option value="anglais">Anglais</option>
         </select>
     </div>
 
     <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" id="interdiction_16" name="interdiction_16" value="oui">
-        <label class="form-check-label" for="interdiction_16">
+        <input class="form-check-input" type="checkbox" id="interdit_16" name="interdiction_16" value="1">
+        <label class="form-check-label" for="interdit_16">
             Interdiction moins de 16 ans
         </label>
     </div>
 
     <div class="mb-3">
         <label for="resume" class="form-label">Résumé :</label>
-        <textarea class="form-control" id="resume" name="resume" rows="4"></textarea>
+        <textarea class="form-control" id="resume" name="resume" rows="4" required></textarea>
     </div>
 
     <div class="mb-3">
         <label for="affiche" class="form-label">Affiche :</label>
-        <input type="text" class="form-control" id="affiche" name="affiche">
+        <input type="text" class="form-control" id="affiche" name="affiche" required>
     </div>
 
     <button type="submit" class="btn btn-primary">Enregistrer</button>
