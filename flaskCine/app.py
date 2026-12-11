@@ -75,6 +75,8 @@ def getseance(numSalle):
     try:
         connection = get_db_connection()
         with connection.cursor() as cursor:
+            cursor.execute("UPDATE seance SET date_heure = CONCAT(CURDATE(), ' ', TIME(date_heure));")
+            connection.commit()
             sql = """
                   SELECT film.nom_film, seance.date_heure, seance.version_langue, film.interdit_16
                   FROM seance
