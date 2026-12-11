@@ -5,4 +5,4 @@ def test_titre_accueil():
     response = client.get("/")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert "Cinéma Multiplexe du Castor" in html
+    assert "<h2>Cinéma multiplexe du Castor</h2>" in html
