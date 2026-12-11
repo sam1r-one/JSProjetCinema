@@ -10,12 +10,8 @@
     <div class="col-md-4 mb-4 text-center">
         <div class="card h-100 shadow-sm">
             <a href="/film/{{ seance.id_film }}">
-                {% if seance.id_film == 1 %}
-                    <img src="{{ url_for('static', filename='images/affiche-leemiller.png') }}" class="card-img-top" alt="{{ seance.nom_film }}">
-                {% elif seance.id_film == 2 %}
-                    <img src="{{ url_for('static', filename='images/affiche-croquette.jpg') }}" class="card-img-top" alt="{{ seance.nom_film }}">
-                {% else %}
-                    <img src="{{ url_for('static', filename='images/affiche-smile.jpg') }}" class="card-img-top" alt="{{ seance.nom_film }}">
+                {% if seance.affiche %}
+                    <img src="{{ url_for('static', filename='images/' ~ seance.affiche) }}" class="card-img-top" alt="{{ seance.nom_film }}">
                 {% endif %}
             </a>
             <div class="card-body">

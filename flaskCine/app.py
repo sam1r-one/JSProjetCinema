@@ -13,6 +13,23 @@ def get_db_connection():
         database=Config.DB_NAME,
         cursorclass=pymysql.cursors.DictCursor
     )
+
+# Liste des films pour le menu "Films" : disponible dans tous les templates
+@app.context_processor
+def menu_films():
+    connection = None
+    try:
+        connection = get_db_connection()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id_film, nom_film FROM film ORDER BY nom_film;")
+            films = cursor.fetchall()
+        return {"films_menu": films}
+    except pymysql.MySQLError:
+        return {"films_menu": []}
+    finally:
+        if connection and connection.open:
+            connection.close()
+
 @app.route('/')
 def accueil():
     return render_template("index.html")
@@ -30,6 +47,7 @@ def home():
                          seance.version_langue,
                          film.id_film,
                          film.nom_film,
+                         film.affiche,
                          salle.numero_salle
                   FROM seance
                   JOIN film ON seance.id_film = film.id_film
@@ -55,7 +73,9 @@ def film(id_film):
     try:
         connection = get_db_connection()
         with connection.cursor() as cursor:
-            sql = "SELECT id_film, nom_film, duree, interdit_16, langue, resume FROM film WHERE id_film = %s;"
+            sql = ("SELECT id_film, nom_film, duree, interdit_16, langue, resume, affiche "
+                   "FROM film "
+                   "WHERE id_film = %s;")
             cursor.execute(sql, (id_film,))
             film = cursor.fetchone()
 
@@ -153,10 +173,10 @@ def add_film_post():
         connection = get_db_connection()
         with connection.cursor() as cursor:
             sql = """
-                INSERT INTO film (nom_film, duree, interdit_16, langue, resume)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO film (nom_film, duree, interdit_16, langue, resume, affiche)
+                VALUES (%s, %s, %s, %s, %s, %s)
             """
-            cursor.execute(sql, (titre, duree, interdit_16, langue, resume))
+            cursor.execute(sql, (titre, duree, interdit_16, langue, resume, affiche))
             nb = cursor.rowcount
         connection.commit()
 
